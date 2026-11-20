@@ -20,10 +20,6 @@ public interface TrajetRepository extends JpaRepository<Trajet, Long> {
 
     List<Trajet> findByStatut(StatutTrajet statut);
 
-    /**
-     * Recherche d'un trajet avec JOIN FETCH sur les points d'arrêt et conducteur
-     * pour éviter le problème N+1.
-     */
     @Query("SELECT DISTINCT t FROM Trajet t " +
            "LEFT JOIN FETCH t.pointsArret " +
            "LEFT JOIN FETCH t.conducteur " +
@@ -31,10 +27,4 @@ public interface TrajetRepository extends JpaRepository<Trajet, Long> {
            "WHERE t.id = :id")
     Optional<Trajet> findByIdWithDetails(@Param("id") Long id);
 
-    /**
-     * Note pédagogique pour la partie 5 (Recherche de trajets) :
-     * Vous pouvez implémenter ici la requête JPQL pour trouver les trajets
-     * passant par deux points ordonnés (p1.ordre < p2.ordre) avec statut PUBLIE
-     * et date de départ correspondante.
-     */
 }
