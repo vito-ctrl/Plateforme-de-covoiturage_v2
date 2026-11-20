@@ -2,7 +2,9 @@ package com.covoiturage.controller;
 
 import com.covoiturage.dto.conducteur.ConducteurRequestDto;
 import com.covoiturage.dto.conducteur.ConducteurResponseDto;
+import com.covoiturage.dto.trajet.TrajetResponseDto;
 import com.covoiturage.service.ConducteurService;
+import com.covoiturage.service.TrajetService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,9 +23,11 @@ import java.util.List;
 public class ConducteurController {
 
     private final ConducteurService conducteurService;
+    private final TrajetService trajetService;
 
-    public ConducteurController(ConducteurService conducteurService) {
+    public ConducteurController(ConducteurService conducteurService, TrajetService trajetService) {
         this.conducteurService = conducteurService;
+        this.trajetService = trajetService;
     }
 
     @PostMapping
@@ -67,5 +71,11 @@ public class ConducteurController {
     @Operation(summary = "Supprimer un profil conducteur")
     public void delete(@PathVariable Long id) {
         conducteurService.delete(id);
+    }
+
+    @GetMapping("/{id}/trajets")
+    @Operation(summary = "Consulter les trajets d'un conducteur")
+    public ResponseEntity<List<TrajetResponseDto>> getTrajets(@PathVariable Long id) {
+        return ResponseEntity.ok(trajetService.getByConducteurId(id));
     }
 }
