@@ -73,6 +73,11 @@ public class Trajet {
         pointArret.setTrajet(null);
     }
 
+    public void addReservation(Reservation reservation) {
+        reservations.add(reservation);
+        reservation.setTrajet(this);
+    }
+
     /**
      * Règle métier critique :
      * Places restantes = places proposées - somme des places des réservations CONFIRMEE.
