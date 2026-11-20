@@ -1,0 +1,294 @@
+{
+	"info": {
+		"_postman_id": "covoiturage-api-collection",
+		"name": "Covoiturage Multi-Étapes API",
+		"description": "Collection Postman pour tester la plateforme de covoiturage multi-étapes.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "01 - Conducteurs",
+			"item": [
+				{
+					"name": "Créer Conducteur (Hamid)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Hamid\",\n  \"email\": \"hamid@example.com\",\n  \"telephone\": \"0611223344\",\n  \"numeroPermis\": \"PERMIS-HAMID-01\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/conducteurs",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conducteurs"
+							]
+						}
+					}
+				},
+				{
+					"name": "Consulter Conducteur par ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/conducteurs/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conducteurs",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Lister les Conducteurs (Paginé)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/conducteurs?page=0&size=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conducteurs"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Rechercher Conducteur par nom ou email",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/conducteurs/recherche?query=Hamid",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conducteurs",
+								"recherche"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": "Hamid"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "02 - Passagers",
+			"item": [
+				{
+					"name": "Créer Passager (Salma)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Bennani\",\n  \"prenom\": \"Salma\",\n  \"email\": \"salma@example.com\",\n  \"telephone\": \"0655667788\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/passagers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"passagers"
+							]
+						}
+					}
+				},
+				{
+					"name": "Créer Passager (Karim)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Idrissi\",\n  \"prenom\": \"Karim\",\n  \"email\": \"karim@example.com\",\n  \"telephone\": \"0699887766\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/passagers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"passagers"
+							]
+						}
+					}
+				},
+				{
+					"name": "Créer Passager (Imane)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Mansouri\",\n  \"prenom\": \"Imane\",\n  \"email\": \"imane@example.com\",\n  \"telephone\": \"0644332211\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/passagers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"passagers"
+							]
+						}
+					}
+				},
+				{
+					"name": "Consulter Passager par Email",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/passagers/email/salma@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"passagers",
+								"email",
+								"salma@example.com"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "03 - Véhicules",
+			"item": [
+				{
+					"name": "Créer Véhicule pour Hamid (Dacia Logan, cap=4)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"marque\": \"Dacia\",\n  \"modele\": \"Logan\",\n  \"immatriculation\": \"12345-A-1\",\n  \"couleur\": \"Gris\",\n  \"capacite\": 4,\n  \"conducteurId\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules"
+							]
+						}
+					}
+				},
+				{
+					"name": "Lister Véhicules de Hamid",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules/conducteur/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules",
+								"conducteur",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Test Scénario 7 : Refus capacité > 8 (Attendu 400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"marque\": \"Mercedes\",\n  \"modele\": \"Sprinter\",\n  \"immatriculation\": \"99999-B-2\",\n  \"couleur\": \"Blanc\",\n  \"capacite\": 9,\n  \"conducteurId\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules"
+							]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		}
+	]
+}
