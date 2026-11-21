@@ -1,234 +1,257 @@
 # Plateforme de Covoiturage Multi-Étapes - Backend REST API
 
-Bienvenue sur le projet de **Plateforme de Covoiturage Multi-Étapes** développé avec **Spring Boot 3**, **Java 17**, **PostgreSQL** et **Spring Data JPA**.
+Bienvenue sur le projet de **Plateforme de Covoiturage Multi-Étapes** développé avec **Spring Boot**, **Java 17**, **PostgreSQL** et **Spring Data JPA**.
 
-Ce projet a été initialisé à **~35% (socle d'architecture, entités du domaine, gestion d'erreurs, conducteurs, passagers, véhicules et tests unitaires)** pour vous fournir une base saine, claire et facilement compréhensible en tant que développeur débutant.
+Ce projet respecte scrupuleusement l'architecture en couches standard de Spring Boot (`Controller` -> `Service` -> `Repository` -> `Entity` / `DTO` Records / `MapStruct`), avec une validation stricte des règles métier et une gestion centralisée des erreurs (RFC 7807 `ProblemDetail`).
 
 ---
 
 ## 📋 Table des Matières
-1. [Ce qui a été réalisé (~35% du projet)](#ce-qui-a-été-réalisé)
-2. [Architecture et Organisation du Code](#architecture-et-organisation-du-code)
-3. [Démarrage Rapide](#démarrage-rapide)
-4. [Documentation Swagger UI](#documentation-swagger-ui)
-5. [Feuille de Route pour terminer le projet (les 65% restants)](#feuille-de-route-pour-terminer-le-projet)
-6. [Historique des Commits Git](#historique-des-commits-git)
+1. [Fonctionnalités Principales Implémentées](#-1-fonctionnalités-principales-implémentées)
+2. [Architecture et Organisation du Projet](#-2-architecture-et-organisation-du-projet)
+3. [Règles Métier et Scénarios de Validation](#-3-règles-métier-et-scénarios-de-validation)
+4. [Démarrage Rapide](#-4-démarrage-rapide)
+5. [Documentation des Endpoints REST & Swagger UI](#-5-documentation-des-endpoints-rest--swagger-ui)
+6. [Tests Unitaires (JUnit 5 & Mockito)](#-6-tests-unitaires-junit-5--mockito)
+7. [Collection Postman](#-7-collection-postman)
 
 ---
 
-## 🚀 1. Ce qui a été réalisé
+## 🚀 1. Fonctionnalités Principales Implémentées
 
-### A. Socle Technique & Configuration
-- **Spring Boot 3.3.5 / Java 17** avec Maven.
-- **Docker Compose** (`docker-compose.yml`) pour démarrer PostgreSQL 16 en une commande.
-- **SpringDoc OpenAPI (Swagger UI)** pour tester facilement tous les endpoints depuis le navigateur.
-- Configuration `application.yml` prête pour PostgreSQL et profil H2 mémoire pour les tests unitaires.
+### A. Gestion des Conducteurs (`/api/conducteurs`)
+- Création d'un conducteur avec validation de l'unicité de l'email et du numéro de permis.
+- Consultation par ID, consultation paginée avec tri.
+- Modification du profil avec vérification des doublons.
+- Recherche multicritère (nom, prénom, email).
+- Consultation des trajets publiés par un conducteur (`/api/conducteurs/{id}/trajets`).
 
-### B. Modèle de Données Complet (JPA Entities & Enums)
-Toutes les entités du sujet sont créées avec leurs relations bidirectionnelles, cascades et contraintes :
-- `Conducteur` : profil, email unique, numéro de permis unique, liste de véhicules et trajets.
-- `Passager` : profil, email unique, historique des réservations.
-- `Vehicule` : marque, modèle, immatriculation unique, capacité (1 à 8 places), conducteur propriétaire.
-- `Trajet` : conducteur, véhicule, villes départ/arrivée, date de départ, places proposées, statut, points d'arrêt ordonnés, calcul dynamique des places restantes (`getPlacesRestantes()`).
-- `PointArret` : trajet parent, ville, ordre (0 = départ), heure de passage, prix depuis le départ (`BigDecimal`).
-- `Reservation` : passager, trajet, point de montée, point de descente, nombre de places, montant total, statut.
-- Enums : `StatutTrajet` (`PUBLIE`, `COMPLET`, `TERMINE`, `ANNULE`), `StatutReservation` (`CONFIRMEE`, `ANNULEE`).
+### B. Gestion des Passagers (`/api/passagers`)
+- Création d'un passager avec unicité de l'email.
+- Consultation par ID, consultation paginée.
+- Modification du profil.
+- Recherche par email.
+- Consultation de l'historique complet des réservations d'un passager (`/api/passagers/{id}/reservations`).
 
-### C. Gestion Centralisée des Exceptions (RFC 7807 ProblemDetail)
-La classe `@RestControllerAdvice` (`GlobalExceptionHandler`) capture et formate toutes les erreurs :
-- **400 (Bad Request)** : `MethodArgumentNotValidException` (Bean Validation) et `BadRequestException`.
-- **403 (Forbidden)** : `ForbiddenOperationException` (action sur la ressource d'un autre utilisateur).
-- **404 (Not Found)** : `ResourceNotFoundException` (ressource introuvable).
-- **409 (Conflict)** : `BusinessRuleException` (règle métier violée : email doublon, trajet complet, etc.).
-- **500 (Internal Server Error)** : Erreurs serveur inattendues.
-- **Logs SLF4J** : `INFO` pour les actions métier réussies, `WARN` pour les règles refusées.
+### C. Gestion des Véhicules (`/api/vehicules`)
+- Ajout d'un véhicule rattaché à un conducteur avec contrôle strict de la capacité (1 à 8 places passagers).
+- Unicité de l'immatriculation.
+- Interdiction formelle de changer le conducteur propriétaire (`HTTP 403`).
+- Suppression d'un véhicule uniquement s'il n'est rattaché à aucun trajet existant (`HTTP 409`).
 
-### D. Modules Métier Implémentés à 100% (CRUD + Validation + DTO Records + MapStruct)
-1. **Gestion des Conducteurs (`ConducteurController`, `ConducteurService`, `ConducteurMapper`, `ConducteurRepository`)** :
-   - Créer un conducteur (vérification unicité email et permis).
-   - Consulter par ID, liste paginée avec tri.
-   - Modifier son profil (avec contrôle des doublons).
-   - Rechercher par mot-clé (nom, prénom ou email).
-   - Supprimer un conducteur.
-2. **Gestion des Passagers (`PassagerController`, `PassagerService`, `PassagerMapper`, `PassagerRepository`)** :
-   - Créer un passager (vérification unicité email).
-   - Consulter par ID, liste paginée.
-   - Modifier son profil.
-   - Rechercher par email.
-   - Supprimer un passager.
-3. **Gestion des Véhicules (`VehiculeController`, `VehiculeService`, `VehiculeMapper`, `VehiculeRepository`)** :
-   - Ajouter un véhicule (capacité contrôlée entre 1 et 8 places, immatriculation unique, vérification du conducteur propriétaire).
-   - Consulter un véhicule par ID.
-   - Lister les véhicules d'un conducteur.
-   - Modifier les informations d'un véhicule (interdiction de transférer le véhicule à un autre conducteur -> HTTP 403).
-   - Supprimer un véhicule uniquement s'il n'est rattaché à aucun trajet (sinon -> HTTP 409).
-4. **Repositories préparés** : `TrajetRepository`, `PointArretRepository`, `ReservationRepository`.
+### D. Publication et Cycle de Vie des Trajets (`/api/trajets`)
+- **Publication multi-étapes** :
+  - Vérification de l'appartenance du véhicule au conducteur (`HTTP 403`).
+  - Capacité du véhicule respectée : `1 <= placesProposees <= capacite` (`HTTP 400`).
+  - Au moins 2 points d'arrêt ordonnés (départ à l'ordre 0, arrivée au dernier ordre).
+  - Le premier point d'arrêt a obligatoirement un prix de `0 DH` et une date/heure dans le futur (`HTTP 400`).
+  - Heures de passage et prix depuis le départ strictement croissants (`HTTP 400`).
+  - Unicité absolue des villes traversées sur le parcours (`HTTP 400`).
+  - Renseignement automatique des villes de départ/arrivée et de la date de départ.
+- **Recherche de trajets multi-étapes en une seule requête JPQL** :
+  - Recherche par ville de départ, ville d'arrivée et date.
+  - Vérification du sens du trajet (`ordreDepart < ordreArrivee`).
+  - Calcul dynamique du prix du segment (`prixArrivee - prixDepart`).
+  - Filtre sur le prix max du segment recherché (`prixMax`).
+  - Filtre automatique sur les trajets avec places disponibles (`placesRestantes > 0`).
+  - Résultats triés par heure de départ et paginés.
+- **Cycle de vie du trajet** :
+  - **Terminer un trajet** : accessible uniquement au conducteur propriétaire, après l'heure de départ (`HTTP 409` si tenté avant l'heure).
+  - **Annuler un trajet** : accessible uniquement au conducteur propriétaire ; annule le trajet (`ANNULE`) et **l'ensemble de ses réservations confirmées passent à `ANNULEE` dans la même transaction (`@Transactional`)** (`HTTP 204`).
 
-### E. Tests Unitaires (JUnit 5, Mockito, AssertJ)
-12 tests unitaires exécutés et validés avec succès couvrant les cas nominaux et les règles refusées :
-- `ConducteurServiceImplTest` : création, unicité email, unicité permis, 404 introuvable, recherche.
-- `VehiculeServiceImplTest` : création, unicité immatriculation, capacité > 8 refusée, capacité < 1 refusée, refus de transfert de propriétaire (403), refus de suppression avec trajets (409).
+### E. Gestion des Réservations (`/api/reservations`)
+- **Réservation de places** :
+  - Uniquement sur un trajet en statut `PUBLIE` (`HTTP 409`).
+  - Contrôle qu'un passager ne possède pas déjà une réservation confirmée sur le trajet (`HTTP 409`).
+  - Montée avant la descente (`ordreMontee < ordreDescente`) (`HTTP 400`).
+  - Calcul automatique du montant total : `(prixDescente - prixMontee) * nombrePlaces`.
+  - Contrôle du nombre de places disponibles (`placesRestantes >= nombrePlaces`).
+  - **Transition automatique d'état** : si la réservation consomme les dernières places restantes, le trajet bascule automatiquement en statut `COMPLET`.
+- **Annulation d'une réservation** :
+  - Réservé au passager propriétaire (`HTTP 403`).
+  - Règle de rétractation : annulation possible **au plus tard 24 heures avant l'heure de départ** (`HTTP 409` si le délai est dépassé).
+  - **Transition automatique d'état** : si le trajet était `COMPLET`, la libération de la place le fait repasser automatiquement en statut `PUBLIE`.
 
 ---
 
-## 🏛 2. Architecture et Organisation du Code
+## 🏛 2. Architecture et Organisation du Projet
 
-Le projet respecte l'architecture en couches stricte demandée :
+Le projet applique rigoureusement les conventions Spring Boot professionnelles :
 
 ```
 src/main/java/com/covoiturage/
-├── CovoiturageApplication.java    # Point d'entrée de l'application Spring Boot
+├── CovoiturageApplication.java    # Classe principale
 ├── config/
-│   └── OpenApiConfig.java         # Configuration Swagger UI / OpenAPI 3
-├── controller/                    # Couche Web REST (expose les endpoints HTTP)
+│   └── OpenApiConfig.java         # Configuration Swagger UI (OpenAPI 3)
+├── controller/                    # Endpoints REST (@RestController)
 │   ├── ConducteurController.java
 │   ├── PassagerController.java
-│   └── VehiculeController.java
-├── dto/                           # Data Transfer Objects sous forme de records Java
+│   ├── VehiculeController.java
+│   ├── TrajetController.java
+│   └── ReservationController.java
+├── dto/                           # Data Transfer Objects sous forme de Java Records
 │   ├── conducteur/
-│   │   ├── ConducteurRequestDto.java
-│   │   └── ConducteurResponseDto.java
 │   ├── passager/
-│   │   ├── PassagerRequestDto.java
-│   │   └── PassagerResponseDto.java
-│   └── vehicule/
-│       ├── VehiculeRequestDto.java
-│       └── VehiculeResponseDto.java
-├── entity/                        # Entités JPA (tables de la base de données)
+│   ├── vehicule/
+│   ├── pointarret/
+│   │   ├── PointArretRequestDto.java
+│   │   └── PointArretResponseDto.java
+│   ├── trajet/
+│   │   ├── TrajetRequestDto.java
+│   │   ├── TrajetResponseDto.java
+│   │   └── TrajetSearchResponseDto.java
+│   └── reservation/
+│       ├── ReservationRequestDto.java
+│       └── ReservationResponseDto.java
+├── entity/                        # Entités JPA (Hibernate)
 │   ├── Conducteur.java
 │   ├── Passager.java
-│   ├── PointArret.java
-│   ├── Reservation.java
+│   ├── Vehicule.java
 │   ├── Trajet.java
-│   └── Vehicule.java
-├── enums/                         # Énumérations métier
-│   ├── StatutReservation.java
-│   └── StatutTrajet.java
-├── exception/                     # Exceptions personnalisées et Handler global
-│   ├── BadRequestException.java
-│   ├── BusinessRuleException.java
-│   ├── ForbiddenOperationException.java
-│   ├── GlobalExceptionHandler.java
-│   └── ResourceNotFoundException.java
-├── mapper/                        # Mappers MapStruct (conversion DTO <-> Entity)
+│   ├── PointArret.java
+│   └── Reservation.java
+├── enums/                         # Statuts métier
+│   ├── StatutTrajet.java          # PUBLIE, COMPLET, TERMINE, ANNULE
+│   └── StatutReservation.java     # CONFIRMEE, ANNULEE
+├── exception/                     # Exceptions personnalisées et Handler RFC 7807
+│   ├── BadRequestException.java          # 400 Bad Request
+│   ├── ForbiddenOperationException.java  # 403 Forbidden
+│   ├── ResourceNotFoundException.java    # 404 Not Found
+│   ├── BusinessRuleException.java        # 409 Conflict
+│   └── GlobalExceptionHandler.java       # @RestControllerAdvice ProblemDetail
+├── mapper/                        # Mappers MapStruct
 │   ├── ConducteurMapper.java
 │   ├── PassagerMapper.java
-│   └── VehiculeMapper.java
-├── repository/                    # Couche d'accès aux données (Spring Data JPA)
+│   ├── VehiculeMapper.java
+│   ├── PointArretMapper.java
+│   ├── TrajetMapper.java
+│   └── ReservationMapper.java
+├── repository/                    # Spring Data JPA Repositories
 │   ├── ConducteurRepository.java
 │   ├── PassagerRepository.java
-│   ├── PointArretRepository.java
-│   ├── ReservationRepository.java
+│   ├── VehiculeRepository.java
 │   ├── TrajetRepository.java
-│   └── VehiculeRepository.java
-└── service/                       # Couche métier (Interfaces & Implémentations)
-    ├── ConducteurService.java
-    ├── PassagerService.java
-    ├── VehiculeService.java
-    └── impl/
-        ├── ConducteurServiceImpl.java
-        ├── PassagerServiceImpl.java
-        └── VehiculeServiceImpl.java
+│   ├── PointArretRepository.java
+│   └── ReservationRepository.java
+└── service/                       # Interfaces & Implémentations métier (@Transactional)
+    ├── ConducteurService.java / ConducteurServiceImpl.java
+    ├── PassagerService.java   / PassagerServiceImpl.java
+    ├── VehiculeService.java   / VehiculeServiceImpl.java
+    ├── TrajetService.java     / TrajetServiceImpl.java
+    └── ReservationService.java / ReservationServiceImpl.java
 ```
 
 ---
 
-## ⚙️ 3. Démarrage Rapide
+## 🎯 3. Règles Métier et Scénarios de Validation
 
-### 1. Démarrer PostgreSQL avec Docker Compose
-Dans le terminal :
+Les **11 scénarios critiques** demandés dans le brief sont intégralement validés par les tests unitaires et la collection Postman :
+
+| # | Scénario | Résultat Attendu | Statut HTTP | Implémentation |
+|---|---|---|---|---|
+| 1 | Salma réserve 1 place Settat → Marrakech | Montant : 50 DH ; 2 places restantes | `201 Created` | Validé |
+| 2 | Karim recherche Settat → Casablanca | Le trajet de Hamid n'apparaît pas (mauvais sens) | `200 OK` (0 résultat) | Validé (ordre respecté en JPQL) |
+| 3 | Karim réserve 2 places Casablanca → Marrakech | Montant : 160 DH ; Trajet DEVIENT COMPLET | `201 Created` | Validé (bascule auto à `COMPLET`) |
+| 4 | Imane réserve 1 place sur le trajet complet | Refus : trajet complet ou places insuffisantes | `409 Conflict` | Validé |
+| 5 | Karim annule sa réservation 3 jours avant | Réservation annulée ; Trajet REDEVIENT PUBLIE | `204 No Content` | Validé (bascule auto à `PUBLIE`) |
+| 6 | Imane réserve avec montée à Marrakech et descente à Settat | Refus : montée située après la descente | `400 Bad Request` | Validé (`ordreMontee < ordreDescente`) |
+| 7 | Hamid propose 5 places dans un véhicule de capacité 4 | Refus : 4 places passagers maximum | `400 Bad Request` | Validé (`places <= capacite`) |
+| 8 | Hamid publie avec le véhicule d'un autre conducteur | Refus : véhicule n'appartient pas au conducteur | `403 Forbidden` | Validé |
+| 9 | Hamid termine le trajet avant l'heure de départ | Refus : uniquement après l'heure de départ | `409 Conflict` | Validé (`now.isAfter(dateDepart)`) |
+| 10 | Salma annule 2 heures avant le départ | Refus : délai de 24 heures dépassé | `409 Conflict` | Validé (`delai >= 24h`) |
+| 11 | Hamid annule un trajet ayant deux réservations | Trajet et réservations annulés ensemble | `204 No Content` | Validé en bloc (`@Transactional`) |
+
+---
+
+## ⚙️ 4. Démarrage Rapide
+
+### 1. Démarrer la Base de Données PostgreSQL
 ```bash
 docker compose up -d
 ```
-Cela lance un conteneur PostgreSQL nommé `covoiturage-postgres` sur le port `5432` avec la base `covoiturage_db`.
+Cela démarre un conteneur PostgreSQL 16 sur le port `5432` avec la base `covoiturage_db` (`user: postgres`, `password: postgres`).
 
 ### 2. Compiler et Lancer l'Application
 ```bash
 ./mvnw clean compile
 ./mvnw spring-boot:run
 ```
-
-### 3. Exécuter les Tests Unitaires
-```bash
-./mvnw test
-```
+L'application démarre sur le port `8080`.
 
 ---
 
-## 📖 4. Documentation Swagger UI
+## 📖 5. Documentation des Endpoints REST & Swagger UI
 
-Une fois l'application démarrée, ouvrez votre navigateur à l'adresse :
+Accédez à la documentation interactive OpenAPI Swagger UI directement dans votre navigateur :
 👉 **http://localhost:8080/swagger-ui.html**
 
-Vous pourrez tester directement tous les endpoints créés :
-- `/api/conducteurs` : POST, GET, PUT, DELETE, recherche
-- `/api/passagers` : POST, GET, PUT, DELETE, recherche par email
-- `/api/vehicules` : POST, GET, PUT, DELETE, lister par conducteur
+### Synthèse des Endpoints REST :
+
+#### Conducteurs :
+- `POST /api/conducteurs` : Créer un conducteur
+- `GET /api/conducteurs/{id}` : Détails d'un conducteur
+- `GET /api/conducteurs` : Liste paginée des conducteurs
+- `PUT /api/conducteurs/{id}` : Modifier un profil conducteur
+- `GET /api/conducteurs/recherche?query=...` : Recherche par nom/prénom/email
+- `GET /api/conducteurs/{id}/trajets` : Liste des trajets publiés par un conducteur
+- `DELETE /api/conducteurs/{id}` : Supprimer un conducteur
+
+#### Passagers :
+- `POST /api/passagers` : Créer un passager
+- `GET /api/passagers/{id}` : Détails d'un passager
+- `GET /api/passagers` : Liste paginée des passagers
+- `PUT /api/passagers/{id}` : Modifier un profil passager
+- `GET /api/passagers/email/{email}` : Recherche par email
+- `GET /api/passagers/{id}/reservations` : Historique des réservations d'un passager
+- `DELETE /api/passagers/{id}` : Supprimer un passager
+
+#### Véhicules :
+- `POST /api/vehicules` : Ajouter un véhicule (capacité 1 à 8)
+- `GET /api/vehicules/{id}` : Détails d'un véhicule
+- `GET /api/vehicules/conducteur/{conducteurId}` : Véhicules d'un conducteur
+- `PUT /api/vehicules/{id}` : Modifier un véhicule
+- `DELETE /api/vehicules/{id}` : Supprimer un véhicule (si non lié à un trajet)
+
+#### Trajets :
+- `POST /api/trajets` : Publier un trajet multi-étapes avec ses points d'arrêt
+- `GET /api/trajets/{id}` : Consulter le détail d'un trajet (points d'arrêt, places restantes)
+- `GET /api/trajets/recherche?villeDepart=...&villeArrivee=...&date=...&prixMax=...` : Rechercher des trajets en requête JPQL unique avec calcul du prix de segment et pagination
+- `GET /api/trajets/{id}/reservations?conducteurId=...` : Réservations du trajet (conducteur propriétaire)
+- `PATCH /api/trajets/{id}/terminer?conducteurId=...` : Terminer le trajet après son départ
+- `DELETE /api/trajets/{id}?conducteurId=...` : Annuler le trajet et ses réservations
+
+#### Réservations :
+- `POST /api/reservations` : Réserver des places entre deux points d'arrêt
+- `GET /api/reservations/{id}` : Consulter une réservation
+- `GET /api/reservations/passager/{passagerId}` : Réservations d'un passager
+- `DELETE /api/reservations/{id}?passagerId=...` : Annuler sa réservation (délai >= 24h avant départ)
 
 ---
 
-## 🗺️ 5. Feuille de Route pour terminer le projet (les ~65% restants)
+## 🧪 6. Tests Unitaires (JUnit 5 & Mockito)
 
-Voici le guide pas à pas pour continuer le projet sereinement :
+Lancer tous les tests unitaires :
+```bash
+./mvnw test -o
+```
 
-### Étape 1 : DTOs pour Trajet et PointArret
-- Créer `PointArretRequestDto(String ville, Integer ordre, LocalDateTime heurePassage, BigDecimal prixDepuisDepart)`.
-- Créer `TrajetCreateDto(Long conducteurId, Long vehiculeId, Integer placesProposees, List<PointArretRequestDto> pointsArret)`.
-- Créer `TrajetResponseDto(Long id, Long conducteurId, String conducteurNom, Long vehiculeId, String villeDepart, String villeArrivee, LocalDateTime dateDepart, Integer placesProposees, int placesRestantes, StatutTrajet statut, List<PointArretResponseDto> pointsArret)`.
-
-### Étape 2 : Service de Publication d'un Trajet (`TrajetService`)
-Implémenter la méthode `publierTrajet(TrajetCreateDto dto)` avec les règles de gestion :
-1. Vérifier que le conducteur existe.
-2. Vérifier que le véhicule existe et **appartient bien à ce conducteur** (sinon lever `ForbiddenOperationException` -> 403).
-3. Vérifier que `placesProposees` est compris entre 1 et `vehicule.getCapacite()` (sinon lever `BadRequestException` -> 400).
-4. Vérifier que la liste `pointsArret` contient au moins 2 points.
-5. Trier les points par `ordre` :
-   - Le premier (ordre 0) doit avoir `prixDepuisDepart = 0` et sa date de passage doit être dans le futur (`heurePassage.isAfter(LocalDateTime.now())`).
-   - Les heures de passage doivent être **strictement croissantes** (`p[i].heurePassage < p[i+1].heurePassage`).
-   - Les prix depuis le départ doivent être **strictement croissants** (`p[i].prix < p[i+1].prix`).
-   - Chaque ville doit être unique sur le parcours.
-6. Renseigner `villeDepart = points[0].ville` et `villeArrivee = points[dernier].ville`, `dateDepart = points[0].heurePassage`.
-7. Enregistrer le trajet avec ses points d'arrêt (cascade activée).
-
-### Étape 3 : Recherche de Trajets Multi-Étapes avec JPQL
-Dans `TrajetRepository` :
-- Écrire une requête JPQL ou une méthode de recherche qui prend `villeDepart`, `villeArrivee`, et une `date`.
-- Vérifier qu'il existe dans le même trajet deux points d'arrêt `pDepart` et `pArrivee` tels que :
-  - `pDepart.ville = :villeDepart`
-  - `pArrivee.ville = :villeArrivee`
-  - `pDepart.ordre < pArrivee.ordre` (respect du sens du trajet !)
-  - `t.statut = StatutTrajet.PUBLIE`
-- Calculer le prix du segment : `pArrivee.prixDepuisDepart - pDepart.prixDepuisDepart`.
-- Filtrer les trajets qui ont assez de places restantes (`t.getPlacesRestantes() > 0`).
-
-### Étape 4 : Gestion des Réservations (`ReservationService`)
-1. **Réserver** :
-   - Vérifier que le trajet est `PUBLIE`.
-   - Vérifier que le passager n'a pas déjà une réservation `CONFIRMEE` sur ce trajet (sinon -> 409).
-   - Vérifier que `pointMontee` et `pointDescente` appartiennent au trajet et `pointMontee.ordre < pointDescente.ordre` (sinon -> 400).
-   - Calculer le prix unitaire : `pointDescente.prix - pointMontee.prix`.
-   - Montant total = `prixUnitaire * nombrePlaces`.
-   - Vérifier que `nombrePlaces <= trajet.getPlacesRestantes()` (sinon -> 409).
-   - Créer la réservation en statut `CONFIRMEE`.
-   - Si `trajet.getPlacesRestantes() == 0` : basculer le statut du trajet à `COMPLET` !
-2. **Annuler une réservation** :
-   - Seul le passager propriétaire peut annuler.
-   - Vérifier le délai de 24h avant l'heure de départ (`dateDepart - now >= 24h`, sinon -> 409).
-   - Passer la réservation à `ANNULEE`.
-   - Si le trajet était `COMPLET`, il redevient automatiquement `PUBLIE` !
-
-### Étape 5 : Cycle de Vie du Trajet (Conducteur)
-- **Terminer un trajet** : accessible uniquement au conducteur propriétaire, après l'heure de départ (`LocalDateTime.now().isAfter(trajet.getDateDepart())`). Statut passe à `TERMINE`.
-- **Annuler un trajet** : accessible au conducteur propriétaire si le trajet est `PUBLIE` ou `COMPLET`. Le trajet passe à `ANNULE` et **toutes ses réservations CONFIRMEE passent à ANNULEE dans la même transaction (`@Transactional`)**.
+**32 tests unitaires** sont exécutés sans aucune erreur :
+- `ConducteurServiceImplTest` (6 tests) : création, unicité email/permis, recherche, 404.
+- `VehiculeServiceImplTest` (6 tests) : création, capacité 1-8, unicité immatriculation, refus transfert propriétaire (403), refus suppression avec trajets (409).
+- `TrajetServiceImplTest` (12 tests) : cas nominal, validation capacité (400), véhicule d'un tiers (403), prix départ 0 DH, date future, ordre croissant des passages et prix, ville unique, clôture de trajet (409 avant heure / succès après heure), annulation en bloc trajet + réservations (204).
+- `ReservationServiceImplTest` (8 tests) : réservation nominale Salma (201, 50 DH), passage à COMPLET pour Karim (201, 160 DH), rejet trajet complet pour Imane (409), montée après descente (400), doublon réservation confirmée (409), annulation 3 jours avant et retour à PUBLIE (204), rejet annulation 2h avant (409), refus annulation tiers (403).
 
 ---
 
-## 📜 6. Historique des Commits Git Réalisés
+## 📬 7. Collection Postman
 
-1. `feat: initial project structure, pom.xml, docker-compose and configuration`
-2. `feat: domain entities and enums for carpooling platform`
-3. `feat: centralized exception handling with ProblemDetail and custom exceptions`
-4. `feat: driver (Conducteur) module with DTOs, mapper, repository, service and controller`
-5. `feat: passenger (Passager) module with DTOs, mapper, repository, service and controller`
-6. `feat: vehicle (Vehicule) module with validation rules and business logic`
-7. `test: unit tests for driver and vehicle services with JUnit 5 and Mockito`
+Une collection Postman prête à l'emploi est disponible dans le dossier `postman/` :
+- Fichier : [`postman/covoiturage_collection.json`](file:///home/vito/Documents/yc-projects/Sprint_3/covoiturage/postman/covoiturage_collection.json)
+
+Elle contient :
+- **01 - Conducteurs** (création, consultation, recherche)
+- **02 - Passagers** (création, consultation, historique)
+- **03 - Véhicules** (création, liste par conducteur, validation capacité)
+- **04 - Trajets** (publication Hamid, recherche multi-étapes, réservations conducteur, clôture, annulation)
+- **05 - Réservations** (réservation, consultation, annulation)
+- **06 - Scénarios de Validation** (l'intégralité des 11 scénarios avec les requêtes exactes du sujet)

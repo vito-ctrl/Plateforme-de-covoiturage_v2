@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "covoiturage-api-collection",
 		"name": "Covoiturage Multi-Étapes API",
-		"description": "Collection Postman pour tester la plateforme de covoiturage multi-étapes.",
+		"description": "Collection Postman complète couvrant les CRUDs, la publication de trajet multi-étapes, la recherche JPQL et l'ensemble des 11 scénarios de validation du brief.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -22,6 +22,32 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"nom\": \"Alami\",\n  \"prenom\": \"Hamid\",\n  \"email\": \"hamid@example.com\",\n  \"telephone\": \"0611223344\",\n  \"numeroPermis\": \"PERMIS-HAMID-01\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/conducteurs",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"conducteurs"
+							]
+						}
+					}
+				},
+				{
+					"name": "Créer Conducteur 2 (Ali)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nom\": \"Bennani\",\n  \"prenom\": \"Ali\",\n  \"email\": \"ali@example.com\",\n  \"telephone\": \"0622334455\",\n  \"numeroPermis\": \"PERMIS-ALI-02\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/conducteurs",
@@ -205,6 +231,25 @@
 							]
 						}
 					}
+				},
+				{
+					"name": "Consulter Réservations du Passager",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/passagers/1/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"passagers",
+								"1",
+								"reservations"
+							]
+						}
+					}
 				}
 			]
 		},
@@ -238,6 +283,32 @@
 					}
 				},
 				{
+					"name": "Créer Véhicule pour Ali (Clio, cap=4)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"marque\": \"Renault\",\n  \"modele\": \"Clio\",\n  \"immatriculation\": \"54321-B-2\",\n  \"couleur\": \"Bleu\",\n  \"capacite\": 4,\n  \"conducteurId\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules"
+							]
+						}
+					}
+				},
+				{
 					"name": "Lister Véhicules de Hamid",
 					"request": {
 						"method": "GET",
@@ -255,9 +326,14 @@
 							]
 						}
 					}
-				},
+				}
+			]
+		},
+		{
+			"name": "04 - Trajets",
+			"item": [
 				{
-					"name": "Test Scénario 7 : Refus capacité > 8 (Attendu 400)",
+					"name": "Publier Trajet (Hamid Rabat -> Marrakech 3 places)",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -268,16 +344,492 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"marque\": \"Mercedes\",\n  \"modele\": \"Sprinter\",\n  \"immatriculation\": \"99999-B-2\",\n  \"couleur\": \"Blanc\",\n  \"capacite\": 9,\n  \"conducteurId\": 1\n}"
+							"raw": "{\n  \"conducteurId\": 1,\n  \"vehiculeId\": 1,\n  \"placesProposees\": 3,\n  \"pointsArret\": [\n    {\n      \"ville\": \"Rabat\",\n      \"ordre\": 0,\n      \"heurePassage\": \"2026-11-28T17:00:00\",\n      \"prixDepuisDepart\": 0\n    },\n    {\n      \"ville\": \"Casablanca\",\n      \"ordre\": 1,\n      \"heurePassage\": \"2026-11-28T18:15:00\",\n      \"prixDepuisDepart\": 40.00\n    },\n    {\n      \"ville\": \"Settat\",\n      \"ordre\": 2,\n      \"heurePassage\": \"2026-11-28T19:15:00\",\n      \"prixDepuisDepart\": 70.00\n    },\n    {\n      \"ville\": \"Marrakech\",\n      \"ordre\": 3,\n      \"heurePassage\": \"2026-11-28T21:30:00\",\n      \"prixDepuisDepart\": 120.00\n    }\n  ]\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/vehicules",
+							"raw": "{{baseUrl}}/api/trajets",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"vehicules"
+								"trajets"
+							]
+						}
+					}
+				},
+				{
+					"name": "Consulter Détail Trajet par ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Rechercher Trajets (Casablanca -> Marrakech)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets/recherche?villeDepart=Casablanca&villeArrivee=Marrakech&date=2026-11-28",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets",
+								"recherche"
+							],
+							"query": [
+								{
+									"key": "villeDepart",
+									"value": "Casablanca"
+								},
+								{
+									"key": "villeArrivee",
+									"value": "Marrakech"
+								},
+								{
+									"key": "date",
+									"value": "2026-11-28"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Consulter Réservations d'un Trajet (Conducteur)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets/1/reservations?conducteurId=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets",
+								"1",
+								"reservations"
+							],
+							"query": [
+								{
+									"key": "conducteurId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Lister Trajets d'un Conducteur",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets/conducteur/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets",
+								"conducteur",
+								"1"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "05 - Réservations",
+			"item": [
+				{
+					"name": "Réserver une place",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"passagerId\": 1,\n  \"trajetId\": 1,\n  \"pointMonteeId\": 3,\n  \"pointDescenteId\": 4,\n  \"nombrePlaces\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Consulter Réservation par ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Consulter Réservations d'un Passager",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations/passager/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations",
+								"passager",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "Annuler une Réservation",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations/1?passagerId=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations",
+								"1"
+							],
+							"query": [
+								{
+									"key": "passagerId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "06 - Scénarios de Validation (11 Scénarios)",
+			"item": [
+				{
+					"name": "Scénario 1 : Salma réserve 1 place Settat -> Marrakech (Attendu 201 ; montant 50 DH ; 2 places restantes)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"passagerId\": 1,\n  \"trajetId\": 1,\n  \"pointMonteeId\": 3,\n  \"pointDescenteId\": 4,\n  \"nombrePlaces\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 2 : Karim recherche Settat -> Casablanca (Attendu 200 ; trajet n'apparaît pas car mauvais sens)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets/recherche?villeDepart=Settat&villeArrivee=Casablanca&date=2026-11-28",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets",
+								"recherche"
+							],
+							"query": [
+								{
+									"key": "villeDepart",
+									"value": "Settat"
+								},
+								{
+									"key": "villeArrivee",
+									"value": "Casablanca"
+								},
+								{
+									"key": "date",
+									"value": "2026-11-28"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 3 : Karim réserve 2 places Casablanca -> Marrakech (Attendu 201 ; montant 160 DH ; trajet COMPLET)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"passagerId\": 2,\n  \"trajetId\": 1,\n  \"pointMonteeId\": 2,\n  \"pointDescenteId\": 4,\n  \"nombrePlaces\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 4 : Imane réserve 1 place sur le trajet complet (Attendu 409 ; trajet complet)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"passagerId\": 3,\n  \"trajetId\": 1,\n  \"pointMonteeId\": 1,\n  \"pointDescenteId\": 4,\n  \"nombrePlaces\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 5 : Karim annule sa réservation 3 jours avant (Attendu 204 ; trajet de nouveau PUBLIE)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations/2?passagerId=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations",
+								"2"
+							],
+							"query": [
+								{
+									"key": "passagerId",
+									"value": "2"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 6 : Imane réserve avec montée à Marrakech et descente à Settat (Attendu 400 ; montée après la descente)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"passagerId\": 3,\n  \"trajetId\": 1,\n  \"pointMonteeId\": 4,\n  \"pointDescenteId\": 3,\n  \"nombrePlaces\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 7 : Hamid propose 5 places dans un véhicule de capacité 4 (Attendu 400 ; 4 places au maximum)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"conducteurId\": 1,\n  \"vehiculeId\": 1,\n  \"placesProposees\": 5,\n  \"pointsArret\": [\n    {\n      \"ville\": \"Rabat\",\n      \"ordre\": 0,\n      \"heurePassage\": \"2026-11-28T17:00:00\",\n      \"prixDepuisDepart\": 0\n    },\n    {\n      \"ville\": \"Marrakech\",\n      \"ordre\": 1,\n      \"heurePassage\": \"2026-11-28T21:30:00\",\n      \"prixDepuisDepart\": 120.00\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets"
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 8 : Hamid publie avec le véhicule d'un autre conducteur (Attendu 403)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"conducteurId\": 1,\n  \"vehiculeId\": 2,\n  \"placesProposees\": 3,\n  \"pointsArret\": [\n    {\n      \"ville\": \"Rabat\",\n      \"ordre\": 0,\n      \"heurePassage\": \"2026-11-28T17:00:00\",\n      \"prixDepuisDepart\": 0\n    },\n    {\n      \"ville\": \"Marrakech\",\n      \"ordre\": 1,\n      \"heurePassage\": \"2026-11-28T21:30:00\",\n      \"prixDepuisDepart\": 120.00\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets"
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 9 : Hamid termine le trajet avant l'heure de départ (Attendu 409)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets/1/terminer?conducteurId=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets",
+								"1",
+								"terminer"
+							],
+							"query": [
+								{
+									"key": "conducteurId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 10 : Salma annule 2 heures avant le départ (Attendu 409 ; délai de 24 h dépassé)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations/1?passagerId=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations",
+								"1"
+							],
+							"query": [
+								{
+									"key": "passagerId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Scénario 11 : Hamid annule un trajet qui a des réservations (Attendu 204 ; annulés ensemble)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/trajets/1?conducteurId=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"trajets",
+								"1"
+							],
+							"query": [
+								{
+									"key": "conducteurId",
+									"value": "1"
+								}
 							]
 						}
 					}
